@@ -62,6 +62,10 @@ export class App {
   protected readonly selectedUserId = signal(this.persistedState?.selectedUserId ?? this.users()[0]?.id ?? '');
   protected readonly selectedDate = signal(this.persistedState?.selectedDate ?? this.initialDate);
   protected readonly newUserName = signal('');
+  protected readonly newUserAge = signal<number | null>(null);
+  protected readonly newUserWeight = signal<number | null>(null);
+  protected readonly newUserHeight = signal<number | null>(null);
+  protected readonly newUserSex = signal<Sex>('masculino');
   protected readonly mealDrafts = signal<Record<MealType, MealDraft>>(this.createEmptyDrafts());
 
   constructor() {
@@ -345,26 +349,42 @@ export class App {
     this.resetDrafts();
   }
 
+  protected readonly canAddUser = computed(
+    () =>
+      !!this.newUserName().trim() &&
+      !!this.newUserAge() &&
+      !!this.newUserWeight() &&
+      !!this.newUserHeight(),
+  );
+
   protected addUser(): void {
     const name = this.newUserName().trim();
-    if (!name) {
+    const age = this.newUserAge();
+    const weightKg = this.newUserWeight();
+    const heightCm = this.newUserHeight();
+    if (!name || !age || !weightKg || !heightCm) {
       return;
     }
 
     const hoy = App.dateKey(new Date());
+    const peso = Math.round(weightKg * 10) / 10;
     const nuevo: UserProfile = {
       id: this.createId(),
       name,
-      age: 25,
-      weightKg: 70,
-      heightCm: 170,
-      sex: 'masculino',
+      age: Math.round(age),
+      weightKg: peso,
+      heightCm: Math.round(heightCm * 10) / 10,
+      sex: this.newUserSex(),
       logs: {},
-      weightHistory: { [hoy]: 70 },
+      weightHistory: { [hoy]: peso },
     };
     this.users.update((users) => [...users, nuevo]);
     this.selectedUserId.set(nuevo.id);
     this.newUserName.set('');
+    this.newUserAge.set(null);
+    this.newUserWeight.set(null);
+    this.newUserHeight.set(null);
+    this.newUserSex.set('masculino');
     this.resetDrafts();
     void this.sync.guardarPerfil(nuevo);
     void this.sync.guardarPeso(nuevo, hoy, nuevo.weightKg);

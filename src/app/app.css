@@ -890,49 +890,46 @@ input:focus-visible,
 
 .add-user-card {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 0.7rem;
   flex: 0 0 auto;
-  padding: 0.68rem;
+  padding: 0.85rem;
 }
 
-.add-user-card h2,
-.add-user-card span {
+.add-user-head h2,
+.add-user-head span {
   margin: 0;
 }
 
-.add-user-card h2 {
-  font-size: 0.88rem;
+.add-user-head h2 {
+  font-size: 0.92rem;
   font-weight: 950;
 }
 
-.add-user-card span {
+.add-user-head span {
   display: block;
   margin-top: 0.1rem;
   color: var(--muted);
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   font-weight: 700;
 }
 
 .add-user-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.42rem;
-  width: min(58%, 13rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.52rem;
 }
 
-:host ::ng-deep .add-user-form .p-inputtext {
-  min-height: 2.3rem;
-  border-radius: 0.7rem;
-  font-size: 0.8rem;
+.add-user-submit {
+  grid-column: 1 / -1;
 }
 
-:host ::ng-deep .add-user-form .p-button {
-  width: 2.3rem;
-  height: 2.3rem;
+:host ::ng-deep .add-user-form .p-inputtext,
+:host ::ng-deep .add-user-form .p-select {
+  width: 100%;
+  min-height: 2.4rem;
   border-radius: 0.7rem;
+  font-size: 0.85rem;
 }
 
 .profile-card {
@@ -1274,24 +1271,20 @@ input:focus-visible,
   }
 
   .add-user-card {
-    padding: 0.45rem;
+    padding: 0.55rem;
+    gap: 0.5rem;
   }
 
-  .add-user-card span,
+  .add-user-head span,
   .formula-note,
   .weight-tracker header span {
     display: none;
   }
 
   :host ::ng-deep .add-user-form .p-inputtext,
-  :host ::ng-deep .add-user-form .p-button {
-    width: 2rem;
-    height: 2rem;
+  :host ::ng-deep .add-user-form .p-select,
+  :host ::ng-deep .add-user-form .p-inputnumber-input {
     min-height: 2rem;
-  }
-
-  :host ::ng-deep .add-user-form .p-inputtext {
-    width: 100%;
   }
 
   .body-results {

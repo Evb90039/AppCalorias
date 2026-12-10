@@ -358,26 +358,78 @@
           </div>
 
           <article class="card add-user-card">
-            <div>
-              <h2>Usuarios</h2>
-              <span>Agrega o cambia de perfil</span>
+            <div class="add-user-head">
+              <h2>Nuevo perfil</h2>
+              <span>Ingresa tus datos para comenzar</span>
             </div>
             <form class="add-user-form" (ngSubmit)="addUser()">
-              <input
-                type="text"
-                pInputText
-                name="new-user"
-                placeholder="Nuevo usuario"
-                autocomplete="off"
-                [ngModel]="newUserName()"
-                (ngModelChange)="newUserName.set($event)"
-              />
+              <label class="field full-width">
+                <span>Nombre</span>
+                <input
+                  type="text"
+                  pInputText
+                  name="new-user"
+                  placeholder="Tu nombre"
+                  autocomplete="off"
+                  [ngModel]="newUserName()"
+                  (ngModelChange)="newUserName.set($event)"
+                />
+              </label>
+              <label class="field">
+                <span>Edad</span>
+                <p-inputnumber
+                  inputId="new-age"
+                  mode="decimal"
+                  [min]="1"
+                  [max]="120"
+                  [maxFractionDigits]="0"
+                  [useGrouping]="false"
+                  [ngModel]="newUserAge()"
+                  (ngModelChange)="newUserAge.set($event)"
+                />
+              </label>
+              <label class="field">
+                <span>Sexo</span>
+                <p-select
+                  appendTo="body"
+                  optionLabel="label"
+                  optionValue="value"
+                  [options]="sexOptions"
+                  [ngModel]="newUserSex()"
+                  (ngModelChange)="newUserSex.set($event)"
+                />
+              </label>
+              <label class="field">
+                <span>Peso (kg)</span>
+                <p-inputnumber
+                  inputId="new-weight"
+                  mode="decimal"
+                  [min]="20"
+                  [max]="400"
+                  [maxFractionDigits]="1"
+                  [ngModel]="newUserWeight()"
+                  (ngModelChange)="newUserWeight.set($event)"
+                />
+              </label>
+              <label class="field">
+                <span>Altura (cm)</span>
+                <p-inputnumber
+                  inputId="new-height"
+                  mode="decimal"
+                  [min]="80"
+                  [max]="250"
+                  [maxFractionDigits]="1"
+                  [useGrouping]="false"
+                  [ngModel]="newUserHeight()"
+                  (ngModelChange)="newUserHeight.set($event)"
+                />
+              </label>
               <p-button
-                icon="pi pi-user-plus"
+                class="add-user-submit"
                 type="submit"
-                size="small"
-                [disabled]="!newUserName().trim()"
-                aria-label="Agregar usuario"
+                label="Crear perfil"
+                icon="pi pi-user-plus"
+                [disabled]="!canAddUser()"
               />
             </form>
           </article>
