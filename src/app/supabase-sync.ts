@@ -39,7 +39,7 @@ const MEAL_TYPES: MealType[] = ['desayuno', 'colaciones', 'comida', 'cena'];
 export class SupabaseSync {
   private readonly platformId = inject(PLATFORM_ID);
   private client: SupabaseClient | null = null;
-  private uid = ''; // auth.users.id de la sesión (owner_id en la BD)
+  readonly uid = signal(''); // auth.users.id de la sesión (owner_id en la BD)
 
   // id del cliente (UserProfile.id) -> uuid de la fila app_users
   private readonly uuids = new Map<string, string>();
@@ -68,7 +68,7 @@ export class SupabaseSync {
   }
 
   private aplicarSesion(uid: string | undefined): void {
-    this.uid = uid ?? '';
+    this.uid.set(uid ?? '');
     this.sesion.set(!!uid);
   }
 
@@ -167,7 +167,7 @@ export class SupabaseSync {
       const { data, error } = await this.client!.from('app_users')
         .upsert(
           {
-            owner_id: this.uid,
+            owner_id: this.uid(),
             client_id: p.id,
             name: p.name,
             age: p.age,

@@ -23,7 +23,11 @@ interface MealDraft {
   templateUrl: './app.html',
 })
 export class App {
-  private static readonly storageKey = 'control-calorias-state-v1';
+  private static readonly storageKeyPrefix = 'control-calorias-state-v1';
+
+  private static storageKeyFor(uid: string): string {
+    return uid ? `${App.storageKeyPrefix}:${uid}` : App.storageKeyPrefix;
+  }
 
   protected readonly sync = inject(SupabaseSync);
 
@@ -51,7 +55,7 @@ export class App {
   protected readonly selectedMealType = signal<MealType>('desayuno');
 
   private readonly initialDate = App.dateKey(new Date());
-  private readonly persistedState = this.loadPersistedState();
+  private readonly persistedState = this.loadPersistedState('');
 
   protected readonly users = signal<UserProfile[]>(this.persistedState?.users ?? []);
 
@@ -75,8 +79,18 @@ export class App {
   private async arrancar(): Promise<void> {
     await this.sync.init();
     if (this.sync.sesion()) {
+      this.cargarEstadoLocal();
       await this.cargarNube();
     }
+  }
+
+  /** Carga el estado local de la cuenta actual (cada cuenta tiene el suyo). */
+  private cargarEstadoLocal(): void {
+    const uid = this.sync.uid();
+    const state = this.loadPersistedState(uid);
+    this.users.set(state?.users ?? []);
+    this.selectedUserId.set(state?.selectedUserId ?? state?.users[0]?.id ?? '');
+    this.selectedDate.set(state?.selectedDate ?? this.initialDate);
   }
 
   /** Trae los perfiles de Supabase; si la BD está vacía, sube los datos locales. */
@@ -108,6 +122,7 @@ export class App {
     this.authError.set('');
     try {
       await this.sync.entrar(this.authEmail().trim(), this.authPassword());
+      this.cargarEstadoLocal();
       await this.cargarNube();
     } catch (e) {
       this.authError.set((e as Error).message);
@@ -122,7 +137,10 @@ export class App {
     this.authError.set('');
     try {
       await this.sync.crearCuenta(this.authEmail().trim(), this.authPassword());
-      if (this.sync.sesion()) await this.cargarNube();
+      if (this.sync.sesion()) {
+        this.cargarEstadoLocal();
+        await this.cargarNube();
+      }
     } catch (e) {
       this.authError.set((e as Error).message);
     } finally {
@@ -132,6 +150,10 @@ export class App {
 
   protected async salir(): Promise<void> {
     await this.sync.salir();
+    this.users.set([]);
+    this.selectedUserId.set('');
+    this.selectedDate.set(this.initialDate);
+    this.resetDrafts();
   }
 
   protected readonly activeUser = computed(
@@ -542,13 +564,13 @@ export class App {
     this.mealDrafts.set(this.createEmptyDrafts());
   }
 
-  private loadPersistedState(): PersistedAppState | null {
+  private loadPersistedState(uid: string): PersistedAppState | null {
     if (typeof localStorage === 'undefined') {
       return null;
     }
 
     try {
-      const rawState = localStorage.getItem(App.storageKey);
+      const rawState = localStorage.getItem(App.storageKeyFor(uid));
       if (!rawState) {
         return null;
       }
@@ -646,7 +668,7 @@ export class App {
     }
 
     try {
-      localStorage.setItem(App.storageKey, JSON.stringify(state));
+      localStorage.setItem(App.storageKeyFor(this.sync.uid()), JSON.stringify(state));
     } catch {}
   }
 

@@ -46,34 +46,38 @@
 } @else {
 <div class="app-shell">
   <header class="app-header">
-    <button class="brand" type="button" (click)="activeTab = 'resumen'">
-      <span class="brand-mark">CC</span>
-      <span class="brand-name">ControlCalorías</span>
-    </button>
-    <button class="logout-btn" type="button" (click)="salir()" title="Cerrar sesión">
-      <i class="pi pi-sign-out" aria-hidden="true"></i>
-    </button>
+    <div class="header-top">
+      <button class="brand" type="button" (click)="activeTab = 'resumen'">
+        <span class="brand-mark">CC</span>
+        <span class="brand-name">ControlCalorías</span>
+      </button>
+      <button class="logout-btn" type="button" (click)="salir()" title="Cerrar sesión">
+        <i class="pi pi-sign-out" aria-hidden="true"></i>
+      </button>
+    </div>
 
-    <p-select
-      class="user-select"
-      appendTo="body"
-      optionLabel="label"
-      optionValue="value"
-      [checkmark]="true"
-      [options]="userOptions()"
-      [ngModel]="selectedUserId()"
-      (ngModelChange)="selectUser($event)"
-      aria-label="Cambiar usuario"
-    />
+    <div class="header-controls">
+      <p-select
+        class="user-select"
+        appendTo="body"
+        optionLabel="label"
+        optionValue="value"
+        [checkmark]="true"
+        [options]="userOptions()"
+        [ngModel]="selectedUserId()"
+        (ngModelChange)="selectUser($event)"
+        aria-label="Cambiar usuario"
+      />
 
-    <input
-      class="date-input"
-      type="date"
-      pInputText
-      aria-label="Fecha"
-      [ngModel]="selectedDate()"
-      (ngModelChange)="changeDate($event)"
-    />
+      <input
+        class="date-input"
+        type="date"
+        pInputText
+        aria-label="Fecha"
+        [ngModel]="selectedDate()"
+        (ngModelChange)="changeDate($event)"
+      />
+    </div>
   </header>
 
   <p-tabs class="app-tabs" [(value)]="activeTab">
