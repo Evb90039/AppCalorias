@@ -48,7 +48,6 @@ type TestableApp = {
 
 describe('App', () => {
   beforeEach(async () => {
-    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
     }).compileComponents();

@@ -1,12 +1,12 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputNumberModule } from '@openng/optimus-ui/inputnumber';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { TabsModule } from '@openng/optimus-ui/tabs';
-import { DayLog, MealItem, MealType, PersistedAppState, Sex, UserProfile } from './calorie-models';
+import { DayLog, MealItem, MealType, Sex, UserProfile } from './calorie-models';
 import { SupabaseSync } from './supabase-sync';
 
 type ProfileField = 'name' | 'age' | 'weightKg' | 'heightCm' | 'sex';
@@ -23,12 +23,6 @@ interface MealDraft {
   templateUrl: './app.html',
 })
 export class App {
-  private static readonly storageKeyPrefix = 'control-calorias-state-v1';
-
-  private static storageKeyFor(uid: string): string {
-    return uid ? `${App.storageKeyPrefix}:${uid}` : App.storageKeyPrefix;
-  }
-
   protected readonly sync = inject(SupabaseSync);
 
   // ===== Login =====
@@ -55,12 +49,11 @@ export class App {
   protected readonly selectedMealType = signal<MealType>('desayuno');
 
   private readonly initialDate = App.dateKey(new Date());
-  private readonly persistedState = this.loadPersistedState('');
 
-  protected readonly users = signal<UserProfile[]>(this.persistedState?.users ?? []);
+  protected readonly users = signal<UserProfile[]>([]);
 
-  protected readonly selectedUserId = signal(this.persistedState?.selectedUserId ?? this.users()[0]?.id ?? '');
-  protected readonly selectedDate = signal(this.persistedState?.selectedDate ?? this.initialDate);
+  protected readonly selectedUserId = signal('');
+  protected readonly selectedDate = signal(this.initialDate);
   protected readonly newUserName = signal('');
   protected readonly newUserAge = signal<number | null>(null);
   protected readonly newUserWeight = signal<number | null>(null);
@@ -69,13 +62,6 @@ export class App {
   protected readonly mealDrafts = signal<Record<MealType, MealDraft>>(this.createEmptyDrafts());
 
   constructor() {
-    effect(() => {
-      this.savePersistedState({
-        users: this.users(),
-        selectedUserId: this.selectedUserId(),
-        selectedDate: this.selectedDate(),
-      });
-    });
     void this.arrancar();
   }
 
@@ -83,41 +69,16 @@ export class App {
   private async arrancar(): Promise<void> {
     await this.sync.init();
     if (this.sync.sesion()) {
-      this.cargarEstadoLocal();
       await this.cargarNube();
     }
   }
 
-  /** Carga el estado local de la cuenta actual (cada cuenta tiene el suyo). */
-  private cargarEstadoLocal(): void {
-    const uid = this.sync.uid();
-    const state = this.loadPersistedState(uid);
-    this.users.set(state?.users ?? []);
-    this.selectedUserId.set(state?.selectedUserId ?? state?.users[0]?.id ?? '');
-    this.selectedDate.set(state?.selectedDate ?? this.initialDate);
-  }
-
-  /** Trae los perfiles de Supabase; si la BD está vacía, sube los datos locales. */
+  /** Trae los perfiles de Supabase; la nube es la única fuente de datos. */
   private async cargarNube(): Promise<void> {
     const remotos = await this.sync.cargarTodo();
-    if (remotos.length) {
-      this.users.set(remotos);
-      if (!remotos.some((u) => u.id === this.selectedUserId())) {
-        this.selectedUserId.set(remotos[0].id);
-      }
-      return;
-    }
-    // Primera vez con esta cuenta: sube lo que haya en localStorage.
-    for (const u of this.users()) {
-      await this.sync.guardarPerfil(u);
-      for (const [fecha, peso] of Object.entries(u.weightHistory)) {
-        await this.sync.guardarPeso(u, fecha, peso);
-      }
-      for (const [fecha, log] of Object.entries(u.logs)) {
-        await this.sync.guardarLog(u, fecha, log);
-      }
-    }
-    if (!this.users().length) {
+    this.users.set(remotos);
+    this.selectedUserId.set(remotos[0]?.id ?? '');
+    if (!remotos.length) {
       this.activeTab = 'perfil';
     }
   }
@@ -129,7 +90,6 @@ export class App {
     this.authError.set('');
     try {
       await this.sync.entrar(this.authEmail().trim(), this.authPassword());
-      this.cargarEstadoLocal();
       await this.cargarNube();
     } catch (e) {
       this.authError.set((e as Error).message);
@@ -144,10 +104,7 @@ export class App {
     this.authError.set('');
     try {
       await this.sync.crearCuenta(this.authEmail().trim(), this.authPassword());
-      if (this.sync.sesion()) {
-        this.cargarEstadoLocal();
-        await this.cargarNube();
-      }
+      if (this.sync.sesion()) await this.cargarNube();
     } catch (e) {
       this.authError.set((e as Error).message);
     } finally {
@@ -587,114 +544,6 @@ export class App {
 
   private resetDrafts(): void {
     this.mealDrafts.set(this.createEmptyDrafts());
-  }
-
-  private loadPersistedState(uid: string): PersistedAppState | null {
-    if (typeof localStorage === 'undefined') {
-      return null;
-    }
-
-    try {
-      const rawState = localStorage.getItem(App.storageKeyFor(uid));
-      if (!rawState) {
-        return null;
-      }
-
-      const parsedState = JSON.parse(rawState) as Partial<PersistedAppState>;
-      const users = Array.isArray(parsedState.users)
-        ? parsedState.users
-            .map((user) => this.normalizeUser(user))
-            .filter((user): user is UserProfile => user !== null)
-        : [];
-
-      if (!users.length) {
-        return null;
-      }
-
-      const selectedUserId = users.some((user) => user.id === parsedState.selectedUserId)
-        ? String(parsedState.selectedUserId)
-        : users[0].id;
-      const selectedDate =
-        typeof parsedState.selectedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsedState.selectedDate)
-          ? parsedState.selectedDate
-          : this.initialDate;
-
-      return { users, selectedUserId, selectedDate };
-    } catch {
-      return null;
-    }
-  }
-
-  private normalizeUser(value: unknown): UserProfile | null {
-    if (!value || typeof value !== 'object') {
-      return null;
-    }
-
-    const user = value as Partial<UserProfile>;
-    if (typeof user.id !== 'string' || !user.id) {
-      return null;
-    }
-
-    const weightKg = App.positiveNumber(user.weightKg ?? 0);
-    const rawWeightHistory =
-      user.weightHistory && typeof user.weightHistory === 'object' ? Object.entries(user.weightHistory) : [];
-    const weightHistory = Object.fromEntries(
-      rawWeightHistory
-        .map(([date, weight]) => [date, Number(weight)] as const)
-        .filter(([date, weight]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(weight) && weight > 0),
-    );
-
-    if (weightKg && !Object.keys(weightHistory).length) {
-      weightHistory[this.initialDate] = weightKg;
-    }
-
-    const rawLogs = user.logs && typeof user.logs === 'object' ? Object.entries(user.logs) : [];
-
-    return {
-      id: user.id,
-      name: typeof user.name === 'string' ? user.name : 'Usuario',
-      age: Math.round(App.positiveNumber(user.age ?? 0)),
-      weightKg,
-      heightCm: App.positiveNumber(user.heightCm ?? 0),
-      sex: user.sex === 'femenino' ? 'femenino' : 'masculino',
-      logs: Object.fromEntries(
-        rawLogs
-          .filter(([date]) => /^\d{4}-\d{2}-\d{2}$/.test(date))
-          .map(([date, log]) => [date, this.normalizeLog(log)]),
-      ),
-      weightHistory,
-    };
-  }
-
-  private normalizeLog(value: unknown): DayLog {
-    const log = value && typeof value === 'object' ? (value as Partial<DayLog>) : {};
-    const emptyLog = this.createEmptyLog();
-
-    for (const mealType of this.mealTypes) {
-      const items = Array.isArray(log.meals?.[mealType]) ? log.meals[mealType] : [];
-      emptyLog.meals[mealType] = items
-        .filter((item) => item && typeof item.name === 'string' && item.name.trim())
-        .map((item) => ({
-          id: typeof item.id === 'string' && item.id ? item.id : this.createId(),
-          name: item.name,
-          calories: Math.max(0, Math.round(Number(item.calories) || 0)),
-        }));
-    }
-
-    return {
-      steps: Math.max(0, Math.round(Number(log.steps) || 0)),
-      meals: emptyLog.meals,
-    };
-  }
-
-  private savePersistedState(state: PersistedAppState): void {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-
-    try {
-      localStorage.setItem(App.storageKeyFor(this.sync.uid()), JSON.stringify(state));
-    } catch {}
   }
 
   private createId(): string {

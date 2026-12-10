@@ -23,8 +23,3 @@ export interface UserProfile {
   weightHistory: Record<string, number>;
 }
 
-export interface PersistedAppState {
-  users: UserProfile[];
-  selectedUserId: string;
-  selectedDate: string;
-}
