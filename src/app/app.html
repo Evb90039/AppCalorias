@@ -438,6 +438,7 @@
             </form>
           </article>
 
+          @if (activeUser()) {
           <article class="card profile-card">
             <div class="profile-form">
               <label class="field full-width">
@@ -559,10 +560,11 @@
             </section>
 
             <p class="formula-note">
-              Datos guardados localmente en este navegador. Estimación Mifflin-St Jeor; no sustituye orientación
+              Datos guardados en la nube. Estimación Mifflin-St Jeor; no sustituye orientación
               profesional.
             </p>
           </article>
+          }
         </section>
       </p-tabpanel>
     </p-tabpanels>
