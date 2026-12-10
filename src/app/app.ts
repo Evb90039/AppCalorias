@@ -79,9 +79,7 @@ export class App {
     const remotos = await this.sync.cargarTodo();
     this.users.set(remotos);
     this.selectedUserId.set(remotos[0]?.id ?? '');
-    if (!remotos.length) {
-      this.activeTab = 'perfil';
-    }
+    this.activeTab = remotos.length ? 'resumen' : 'perfil';
   }
 
   // ===== Login =====
@@ -118,6 +116,7 @@ export class App {
     this.users.set([]);
     this.selectedUserId.set('');
     this.selectedDate.set(this.initialDate);
+    this.activeTab = 'resumen';
     this.resetDrafts();
   }
 
