@@ -59,6 +59,7 @@ export class App {
   protected readonly newUserWeight = signal<number | null>(null);
   protected readonly newUserHeight = signal<number | null>(null);
   protected readonly newUserSex = signal<Sex>('masculino');
+  protected readonly showAddUser = signal(false);
   protected readonly mealDrafts = signal<Record<MealType, MealDraft>>(this.createEmptyDrafts());
 
   constructor() {
@@ -342,6 +343,7 @@ export class App {
     this.newUserWeight.set(null);
     this.newUserHeight.set(null);
     this.newUserSex.set('masculino');
+    this.showAddUser.set(false);
     this.resetDrafts();
     void this.sync.guardarPerfil(nuevo);
     void this.sync.guardarPeso(nuevo, hoy, nuevo.weightKg);

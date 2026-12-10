@@ -357,10 +357,22 @@
             </span>
           </div>
 
+          @if (activeUser() && !showAddUser()) {
+            <button class="add-user-toggle" type="button" (click)="showAddUser.set(true)">
+              <i class="pi pi-user-plus" aria-hidden="true"></i>
+              <span>Agregar otro perfil</span>
+            </button>
+          }
+          @if (!activeUser() || showAddUser()) {
           <article class="card add-user-card">
             <div class="add-user-head">
               <h2>Nuevo perfil</h2>
               <span>Ingresa tus datos para comenzar</span>
+              @if (activeUser()) {
+                <button class="add-user-close" type="button" (click)="showAddUser.set(false)" aria-label="Cerrar">
+                  <i class="pi pi-times" aria-hidden="true"></i>
+                </button>
+              }
             </div>
             <form class="add-user-form" (ngSubmit)="addUser()">
               <label class="field full-width">
@@ -437,6 +449,7 @@
               />
             </form>
           </article>
+          }
 
           @if (activeUser()) {
           <article class="card profile-card">
