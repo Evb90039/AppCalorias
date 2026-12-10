@@ -1,0 +1,529 @@
+@if (sync.listo() && !sync.sesion()) {
+  <div class="login-shell">
+    <article class="card login-card">
+      <span class="brand-mark">CC</span>
+      <h1>ControlCalorías</h1>
+      <p>Inicia sesión para guardar tus datos en la nube.</p>
+      <form class="login-form" (ngSubmit)="entrar()">
+        <label class="field">
+          <span>Correo</span>
+          <input
+            type="email"
+            pInputText
+            name="email"
+            autocomplete="email"
+            required
+            [ngModel]="authEmail()"
+            (ngModelChange)="authEmail.set($event)"
+          />
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <input
+            type="password"
+            pInputText
+            name="password"
+            autocomplete="current-password"
+            required
+            [ngModel]="authPassword()"
+            (ngModelChange)="authPassword.set($event)"
+          />
+        </label>
+        @if (authError()) {
+          <p class="login-error">{{ authError() }}</p>
+        }
+        <p-button type="submit" label="Entrar" [loading]="authBusy()" />
+        <p-button
+          type="button"
+          label="Crear cuenta"
+          severity="secondary"
+          [disabled]="authBusy()"
+          (onClick)="crearCuenta()"
+        />
+      </form>
+    </article>
+  </div>
+} @else {
+<div class="app-shell">
+  <header class="app-header">
+    <button class="brand" type="button" (click)="activeTab = 'resumen'">
+      <span class="brand-mark">CC</span>
+      <span class="brand-name">ControlCalorías</span>
+    </button>
+    <button class="logout-btn" type="button" (click)="salir()" title="Cerrar sesión">
+      <i class="pi pi-sign-out" aria-hidden="true"></i>
+    </button>
+
+    <p-select
+      class="user-select"
+      appendTo="body"
+      optionLabel="label"
+      optionValue="value"
+      [checkmark]="true"
+      [options]="userOptions()"
+      [ngModel]="selectedUserId()"
+      (ngModelChange)="selectUser($event)"
+      aria-label="Cambiar usuario"
+    />
+
+    <input
+      class="date-input"
+      type="date"
+      pInputText
+      aria-label="Fecha"
+      [ngModel]="selectedDate()"
+      (ngModelChange)="changeDate($event)"
+    />
+  </header>
+
+  <p-tabs class="app-tabs" [(value)]="activeTab">
+    <p-tabpanels class="app-panels">
+      <p-tabpanel value="resumen">
+        <section class="tab-page summary-page" aria-labelledby="summary-title">
+          <div class="page-heading">
+            <div>
+              <p class="section-kicker">Resumen</p>
+              <h1 id="summary-title">Balance de hoy</h1>
+              <span>{{ dateLabel() }}</span>
+            </div>
+          </div>
+
+          <article class="card balance-card">
+            <div class="balance-topline">
+              <span>{{ balanceMessage() }}</span>
+              <strong>{{ consumptionPercent() }}%</strong>
+            </div>
+            <div class="balance-value" [class.negative]="calorieBalance() < 0">
+              {{ calorieBalance() | number: '1.0-0' }}
+              <small>kcal</small>
+            </div>
+            <p>
+              @if (calorieBalance() >= 0) {
+                Disponibles respecto a tu gasto estimado.
+              } @else {
+                Cantidad superada respecto a tu gasto estimado.
+              }
+            </p>
+
+            <div class="balance-ring-wrap">
+              <div class="balance-ring" [style.background]="consumptionGradient()">
+                <div>
+                  <strong>{{ consumptionPercent() }}%</strong>
+                  <span>del gasto consumido</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="progress-block">
+              <div class="progress-track" aria-hidden="true">
+                <span [style.width.%]="consumptionPercent()"></span>
+              </div>
+              <div class="progress-labels">
+                <span>{{ totalConsumed() | number: '1.0-0' }} consumidas</span>
+                <span>{{ totalBurned() | number: '1.0-0' }} gastadas</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <span class="metric-icon pi pi-bolt"></span>
+              <div>
+                <p>Gasto basal</p>
+                <strong>{{ basalCalories() | number: '1.0-0' }} kcal</strong>
+                <small>Sin ejercicio</small>
+              </div>
+            </article>
+
+            <article class="metric-card">
+              <span class="metric-icon pi pi-directions"></span>
+              <div>
+                <p>Caminata</p>
+                <strong>{{ stepCalories() | number: '1.0-0' }} kcal</strong>
+                <small>{{ currentLog().steps | number: '1.0-0' }} pasos</small>
+              </div>
+            </article>
+
+            <article class="metric-card">
+              <span class="metric-icon pi pi-apple"></span>
+              <div>
+                <p>Consumo</p>
+                <strong>{{ totalConsumed() | number: '1.0-0' }} kcal</strong>
+                <small>Comidas registradas</small>
+              </div>
+            </article>
+
+            <article class="metric-card accent">
+              <span class="metric-icon pi pi-chart-line"></span>
+              <div>
+                <p>Gasto total</p>
+                <strong>{{ totalBurned() | number: '1.0-0' }} kcal</strong>
+                <small>Basal + pasos</small>
+              </div>
+            </article>
+          </div>
+        </section>
+      </p-tabpanel>
+
+      <p-tabpanel value="comidas">
+        <section class="tab-page meals-page" aria-labelledby="meals-title">
+          <div class="page-heading compact-heading">
+            <div>
+              <p class="section-kicker">Alimentación</p>
+              <h1 id="meals-title">Comidas del día</h1>
+            </div>
+            <span class="total-pill">{{ totalConsumed() | number: '1.0-0' }} kcal</span>
+          </div>
+
+          <div class="meal-selector" aria-label="Tiempos de comida">
+            @for (mealType of mealTypes; track mealType) {
+              <button
+                class="meal-tab"
+                type="button"
+                [class.active]="selectedMealType() === mealType"
+                (click)="selectMealType(mealType)"
+              >
+                <span>{{ mealLabels[mealType] }}</span>
+                <strong>{{ mealTotal(mealType) | number: '1.0-0' }} kcal</strong>
+                <small>{{ currentLog().meals[mealType].length }} platillos</small>
+              </button>
+            }
+          </div>
+
+          <article class="card selected-meal-card">
+            <header>
+              <div>
+                <h2>{{ mealLabels[selectedMealType()] }}</h2>
+                <span>{{ mealTotal(selectedMealType()) | number: '1.0-0' }} kcal registradas</span>
+              </div>
+              <span class="meal-count">{{ currentLog().meals[selectedMealType()].length }}</span>
+            </header>
+
+            <div class="meal-items">
+              @for (item of currentLog().meals[selectedMealType()]; track item.id) {
+                <div class="meal-item">
+                  <div>
+                    <strong>{{ item.name }}</strong>
+                    <span>{{ item.calories | number: '1.0-0' }} kcal</span>
+                  </div>
+                  <p-button
+                    icon="pi pi-trash"
+                    severity="danger"
+                    variant="text"
+                    size="small"
+                    [attr.aria-label]="'Eliminar ' + item.name"
+                    (onClick)="removeMeal(selectedMealType(), item.id)"
+                  />
+                </div>
+              } @empty {
+                <div class="empty-state">
+                  <span class="pi pi-apple"></span>
+                  <p>Agrega aquí los platillos de este tiempo de comida.</p>
+                </div>
+              }
+            </div>
+
+            <form class="meal-form" (ngSubmit)="addMeal(selectedMealType())">
+              <label>
+                <span>Platillo</span>
+                <input
+                  type="text"
+                  pInputText
+                  name="meal-name"
+                  placeholder="Ej. Ensalada"
+                  autocomplete="off"
+                  [ngModel]="mealDrafts()[selectedMealType()].name"
+                  (ngModelChange)="updateDraftName(selectedMealType(), $event)"
+                />
+              </label>
+
+              <label>
+                <span>Calorías</span>
+                <p-inputnumber
+                  inputId="meal-calories"
+                  name="meal-calories"
+                  placeholder="0"
+                  mode="decimal"
+                  [min]="0"
+                  [maxFractionDigits]="0"
+                  [useGrouping]="false"
+                  [ngModel]="mealDrafts()[selectedMealType()].calories"
+                  (ngModelChange)="updateDraftCalories(selectedMealType(), $event)"
+                />
+              </label>
+
+              <p-button
+                class="meal-submit"
+                label="Agregar"
+                icon="pi pi-plus"
+                type="submit"
+                size="small"
+                [disabled]="
+                  !mealDrafts()[selectedMealType()].name.trim() || !mealDrafts()[selectedMealType()].calories
+                "
+              />
+            </form>
+          </article>
+        </section>
+      </p-tabpanel>
+
+      <p-tabpanel value="pasos">
+        <section class="tab-page steps-page" aria-labelledby="steps-title">
+          <div class="page-heading compact-heading">
+            <div>
+              <p class="section-kicker">Actividad</p>
+              <h1 id="steps-title">Pasos diarios</h1>
+              <span>{{ dateLabel() }}</span>
+            </div>
+          </div>
+
+          <article class="card steps-card">
+            <label class="steps-input-label" for="daily-steps">Pasos realizados</label>
+            <p-inputnumber
+              inputId="daily-steps"
+              mode="decimal"
+              suffix=" pasos"
+              [min]="0"
+              [maxFractionDigits]="0"
+              [ngModel]="currentLog().steps"
+              (ngModelChange)="updateSteps($event)"
+            />
+
+            <div class="step-actions" aria-label="Agregar pasos rápidamente">
+              <p-button label="+500" size="small" variant="outlined" (onClick)="addSteps(500)" />
+              <p-button label="+1,000" size="small" variant="outlined" (onClick)="addSteps(1000)" />
+              <p-button label="+2,500" size="small" variant="outlined" (onClick)="addSteps(2500)" />
+            </div>
+
+            <div class="steps-visual" aria-hidden="true">
+              <div class="steps-ring" [style.background]="stepsGradient()">
+                <div>
+                  <strong>{{ stepsPercent() }}%</strong>
+                  <span>de la meta</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="steps-result">
+              <span>Calorías estimadas</span>
+              <strong>{{ stepCalories() | number: '1.0-0' }} kcal</strong>
+              <p>Calculadas con tu peso registrado.</p>
+            </div>
+
+            <div class="step-goal">
+              <div>
+                <span>Meta referencial</span>
+                <strong>{{ stepsPercent() }}%</strong>
+              </div>
+              <div class="progress-track light" aria-hidden="true">
+                <span [style.width.%]="stepsPercent()"></span>
+              </div>
+              <small>{{ currentLog().steps | number: '1.0-0' }} de 10,000 pasos</small>
+            </div>
+          </article>
+        </section>
+      </p-tabpanel>
+
+      <p-tabpanel value="perfil">
+        <section class="tab-page profile-page" aria-labelledby="profile-title">
+          <div class="page-heading compact-heading">
+            <div>
+              <p class="section-kicker">Perfil</p>
+              <h1 id="profile-title">Datos corporales</h1>
+            </div>
+            <span class="memory-pill" [class.sync-error]="!!sync.syncError()">
+              @if (sync.syncError()) {
+                Error: {{ sync.syncError() }}
+              } @else if (sync.sincronizando()) {
+                Sincronizando…
+              } @else if (sync.sesion()) {
+                Guardado en la nube
+              } @else {
+                Guardado local
+              }
+            </span>
+          </div>
+
+          <article class="card add-user-card">
+            <div>
+              <h2>Usuarios</h2>
+              <span>Agrega o cambia de perfil</span>
+            </div>
+            <form class="add-user-form" (ngSubmit)="addUser()">
+              <input
+                type="text"
+                pInputText
+                name="new-user"
+                placeholder="Nuevo usuario"
+                autocomplete="off"
+                [ngModel]="newUserName()"
+                (ngModelChange)="newUserName.set($event)"
+              />
+              <p-button
+                icon="pi pi-user-plus"
+                type="submit"
+                size="small"
+                [disabled]="!newUserName().trim()"
+                aria-label="Agregar usuario"
+              />
+            </form>
+          </article>
+
+          <article class="card profile-card">
+            <div class="profile-form">
+              <label class="field full-width">
+                <span>Nombre</span>
+                <input
+                  type="text"
+                  pInputText
+                  autocomplete="off"
+                  [ngModel]="activeUser()?.name"
+                  (ngModelChange)="updateProfile('name', $event)"
+                />
+              </label>
+
+              <label class="field">
+                <span>Edad</span>
+                <p-inputnumber
+                  inputId="profile-age"
+                  mode="decimal"
+                  [min]="1"
+                  [maxFractionDigits]="0"
+                  [useGrouping]="false"
+                  [ngModel]="activeUser()?.age"
+                  (ngModelChange)="updateProfile('age', $event)"
+                />
+              </label>
+
+              <label class="field">
+                <span>Sexo</span>
+                <p-select
+                  appendTo="body"
+                  optionLabel="label"
+                  optionValue="value"
+                  [options]="sexOptions"
+                  [ngModel]="activeUser()?.sex"
+                  (ngModelChange)="updateProfile('sex', $event)"
+                />
+              </label>
+
+              <label class="field">
+                <span>Peso</span>
+                <p-inputnumber
+                  inputId="profile-weight"
+                  mode="decimal"
+                  suffix=" kg"
+                  [min]="1"
+                  [maxFractionDigits]="1"
+                  [ngModel]="weightForSelectedDate()"
+                  (ngModelChange)="updateProfile('weightKg', $event)"
+                />
+              </label>
+
+              <label class="field">
+                <span>Altura</span>
+                <p-inputnumber
+                  inputId="profile-height"
+                  mode="decimal"
+                  suffix=" cm"
+                  [min]="1"
+                  [maxFractionDigits]="0"
+                  [useGrouping]="false"
+                  [ngModel]="activeUser()?.heightCm"
+                  (ngModelChange)="updateProfile('heightCm', $event)"
+                />
+              </label>
+            </div>
+
+            <div class="body-results">
+              <div>
+                <span>IMC</span>
+                <strong>{{ bmi() | number: '1.1-1' }}</strong>
+                <small>{{ bmiCategory() }}</small>
+              </div>
+              <div>
+                <span>Gasto basal</span>
+                <strong>{{ basalCalories() | number: '1.0-0' }}</strong>
+                <small>kcal por día</small>
+              </div>
+            </div>
+
+            <section class="weight-tracker" aria-labelledby="weight-tracker-title">
+              <header>
+                <div>
+                  <h2 id="weight-tracker-title">Control de peso</h2>
+                  <span>Se guarda por fecha al modificar tu peso.</span>
+                </div>
+                <strong class="weight-change" [class.loss]="weightChangeClass() === 'loss'" [class.gain]="weightChangeClass() === 'gain'">
+                  {{ weightChangeText() }}
+                </strong>
+              </header>
+
+              <div class="weight-stats">
+                <div>
+                  <span>Inicial</span>
+                  <strong>{{ firstWeightEntry()?.weightKg | number: '1.1-1' }} kg</strong>
+                  <small>{{ firstWeightEntry() ? weightDateLabel(firstWeightEntry()!.date) : 'Sin fecha' }}</small>
+                </div>
+                <div>
+                  <span>Actual</span>
+                  <strong>{{ latestWeightEntry()?.weightKg | number: '1.1-1' }} kg</strong>
+                  <small>{{ latestWeightEntry() ? weightDateLabel(latestWeightEntry()!.date) : 'Sin fecha' }}</small>
+                </div>
+                <div [class.loss]="weightChangeClass() === 'loss'" [class.gain]="weightChangeClass() === 'gain'">
+                  <span>Cambio</span>
+                  <strong>
+                    {{ weightChange() > 0 ? '+' : '' }}{{ weightChange() | number: '1.1-1' }} kg
+                  </strong>
+                  <small>{{ weightChangeClass() === 'loss' ? 'Perdiendo' : weightChangeClass() === 'gain' ? 'Ganando' : 'Estable' }}</small>
+                </div>
+              </div>
+
+              <div class="weight-history" aria-label="Últimos registros de peso">
+                @for (entry of recentWeightEntries(); track entry.date) {
+                  <div>
+                    <span>{{ weightDateLabel(entry.date) }}</span>
+                    <strong>{{ entry.weightKg | number: '1.1-1' }} kg</strong>
+                  </div>
+                }
+              </div>
+            </section>
+
+            <p class="formula-note">
+              Datos guardados localmente en este navegador. Estimación Mifflin-St Jeor; no sustituye orientación
+              profesional.
+            </p>
+          </article>
+        </section>
+      </p-tabpanel>
+    </p-tabpanels>
+
+    <p-tablist class="bottom-tabs">
+      <p-tab value="resumen">
+        <span class="bottom-tab-label">
+          <i class="pi pi-chart-pie" aria-hidden="true"></i>
+          <span>Resumen</span>
+        </span>
+      </p-tab>
+      <p-tab value="comidas">
+        <span class="bottom-tab-label">
+          <i class="pi pi-apple" aria-hidden="true"></i>
+          <span>Comida</span>
+        </span>
+      </p-tab>
+      <p-tab value="pasos">
+        <span class="bottom-tab-label">
+          <i class="pi pi-directions" aria-hidden="true"></i>
+          <span>Pasos</span>
+        </span>
+      </p-tab>
+      <p-tab value="perfil">
+        <span class="bottom-tab-label">
+          <i class="pi pi-user" aria-hidden="true"></i>
+          <span>Perfil</span>
+        </span>
+      </p-tab>
+    </p-tablist>
+  </p-tabs>
+</div>
+}
