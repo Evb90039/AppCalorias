@@ -330,6 +330,15 @@
 
       <p-tabpanel value="perfil">
         <section class="tab-page profile-page" aria-labelledby="profile-title">
+          @if (needsProfile()) {
+            <div class="notice-card" role="alert">
+              <i class="pi pi-user-plus" aria-hidden="true"></i>
+              <div>
+                <strong>Crea tu perfil para comenzar</strong>
+                <span>Escribe tu nombre en "Nuevo usuario" y toca el botón para agregarlo.</span>
+              </div>
+            </div>
+          }
           <div class="page-heading compact-heading">
             <div>
               <p class="section-kicker">Perfil</p>

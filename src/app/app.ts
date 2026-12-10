@@ -113,6 +113,9 @@ export class App {
         await this.sync.guardarLog(u, fecha, log);
       }
     }
+    if (!this.users().length) {
+      this.activeTab = 'perfil';
+    }
   }
 
   // ===== Login =====
@@ -159,6 +162,8 @@ export class App {
   protected readonly activeUser = computed(
     () => this.users().find((user) => user.id === this.selectedUserId()) ?? this.users()[0],
   );
+
+  protected readonly needsProfile = computed(() => this.sync.sesion() && !this.users().length);
 
   protected readonly userOptions = computed(() =>
     this.users().map((user) => ({

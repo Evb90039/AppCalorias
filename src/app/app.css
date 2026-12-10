@@ -1418,6 +1418,39 @@ input:focus-visible,
   background: rgba(255, 255, 255, 0.1);
 }
 
+.notice-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  color: #063325;
+  border: 1px solid rgba(14, 159, 110, 0.35);
+  border-radius: 1rem;
+  background: var(--primary-soft);
+}
+
+.notice-card .pi {
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #ffffff;
+  border-radius: 50%;
+  background: var(--primary);
+  font-size: 1.1rem;
+}
+
+.notice-card strong,
+.notice-card span {
+  display: block;
+}
+
+.notice-card span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .memory-pill.sync-error {
   color: #e5484d;
 }
