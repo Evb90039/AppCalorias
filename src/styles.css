@@ -42,11 +42,6 @@ select {
 }
 
 @media (display-mode: standalone), (display-mode: fullscreen) {
-  html,
-  body {
-    height: 100vh;
-  }
-
   html {
     background: #082d21;
   }

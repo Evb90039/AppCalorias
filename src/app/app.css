@@ -1242,6 +1242,7 @@ input:focus-visible,
   .app-header {
     gap: 0.4rem;
     padding-block: 0.4rem;
+    padding-top: calc(0.4rem + env(safe-area-inset-top));
   }
 
   :host ::ng-deep .app-tabs .p-tablist {
