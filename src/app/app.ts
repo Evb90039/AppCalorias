@@ -11,6 +11,7 @@ import { DayLog, MealItem, MealType, Sex, UserProfile } from './calorie-models';
 import { SupabaseSync } from './supabase-sync';
 
 type ProfileField = 'name' | 'age' | 'weightKg' | 'heightCm' | 'sex';
+type NumberField = 'age' | 'weightKg' | 'heightCm' | 'steps';
 
 interface MealDraft {
   name: string;
@@ -62,6 +63,7 @@ export class App {
   protected readonly newUserSex = signal<Sex>('masculino');
   protected readonly showAddUser = signal(false);
   protected readonly showWeightHistory = signal(false);
+  private readonly numberDrafts = signal<Partial<Record<NumberField, number | null>>>({});
   protected readonly mealDrafts = signal<Record<MealType, MealDraft>>(this.createEmptyDrafts());
   protected readonly cargando = signal(false);
 
@@ -359,6 +361,36 @@ export class App {
   protected changeDate(date: string): void {
     if (date) {
       this.selectedDate.set(date);
+      this.numberDrafts.set({});
+    }
+  }
+
+  /** Valor a mostrar: el borrador mientras se edita, si no el guardado. */
+  protected numberValue(field: NumberField, saved: number | null | undefined): number | null {
+    const drafts = this.numberDrafts();
+    return field in drafts ? (drafts[field] ?? null) : (saved ?? null);
+  }
+
+  protected setNumberDraft(field: NumberField, value: number | null): void {
+    this.numberDrafts.update((drafts) => ({ ...drafts, [field]: value }));
+  }
+
+  /** Guarda el borrador al salir del campo; si quedó vacío se restaura el valor anterior. */
+  protected commitNumber(field: NumberField): void {
+    const drafts = this.numberDrafts();
+    if (!(field in drafts)) {
+      return;
+    }
+    const value = drafts[field];
+    const { [field]: _, ...rest } = drafts;
+    this.numberDrafts.set(rest);
+    if (value === null || value === undefined) {
+      return;
+    }
+    if (field === 'steps') {
+      if (value !== this.currentLog().steps) this.updateSteps(value);
+    } else if (App.positiveNumber(value) > 0) {
+      this.updateProfile(field, value);
     }
   }
 
@@ -553,6 +585,7 @@ export class App {
 
   private resetDrafts(): void {
     this.mealDrafts.set(this.createEmptyDrafts());
+    this.numberDrafts.set({});
   }
 
   private createId(): string {

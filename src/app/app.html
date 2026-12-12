@@ -296,8 +296,10 @@
               suffix=" pasos"
               [min]="0"
               [maxFractionDigits]="0"
-              [ngModel]="currentLog().steps"
-              (ngModelChange)="updateSteps($event)"
+              [ngModel]="numberValue('steps', currentLog().steps)"
+              (ngModelChange)="setNumberDraft('steps', $event)"
+              (onBlur)="commitNumber('steps')"
+              (keydown.enter)="$any($event.target).blur()"
             />
 
             <div class="step-actions" aria-label="Agregar pasos rápidamente">
@@ -485,8 +487,10 @@
                   [min]="1"
                   [maxFractionDigits]="0"
                   [useGrouping]="false"
-                  [ngModel]="activeUser()?.age"
-                  (ngModelChange)="updateProfile('age', $event)"
+                  [ngModel]="numberValue('age', activeUser()?.age)"
+                  (ngModelChange)="setNumberDraft('age', $event)"
+                  (onBlur)="commitNumber('age')"
+                  (keydown.enter)="$any($event.target).blur()"
                 />
               </label>
 
@@ -510,8 +514,10 @@
                   suffix=" kg"
                   [min]="1"
                   [maxFractionDigits]="1"
-                  [ngModel]="weightForSelectedDate()"
-                  (ngModelChange)="updateProfile('weightKg', $event)"
+                  [ngModel]="numberValue('weightKg', weightForSelectedDate())"
+                  (ngModelChange)="setNumberDraft('weightKg', $event)"
+                  (onBlur)="commitNumber('weightKg')"
+                  (keydown.enter)="$any($event.target).blur()"
                 />
               </label>
 
@@ -524,8 +530,10 @@
                   [min]="1"
                   [maxFractionDigits]="0"
                   [useGrouping]="false"
-                  [ngModel]="activeUser()?.heightCm"
-                  (ngModelChange)="updateProfile('heightCm', $event)"
+                  [ngModel]="numberValue('heightCm', activeUser()?.heightCm)"
+                  (ngModelChange)="setNumberDraft('heightCm', $event)"
+                  (onBlur)="commitNumber('heightCm')"
+                  (keydown.enter)="$any($event.target).blur()"
                 />
               </label>
             </div>
