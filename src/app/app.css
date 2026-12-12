@@ -11,9 +11,8 @@
   --danger: #d94848;
   --header: #082d21;
   --shadow: 0 14px 32px rgba(21, 61, 44, 0.1);
-  position: fixed;
-  inset: 0;
   display: block;
+  height: 100%;
   overflow: hidden;
   color: var(--ink);
   background:
