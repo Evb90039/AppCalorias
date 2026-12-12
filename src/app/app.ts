@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputNumberModule } from '@openng/optimus-ui/inputnumber';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { ProgressSpinnerModule } from '@openng/optimus-ui/progressspinner';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { TabsModule } from '@openng/optimus-ui/tabs';
 import { DayLog, MealItem, MealType, Sex, UserProfile } from './calorie-models';
@@ -17,7 +18,7 @@ interface MealDraft {
 }
 
 @Component({
-  imports: [ButtonModule, DecimalPipe, FormsModule, InputNumberModule, InputTextModule, SelectModule, TabsModule],
+  imports: [ButtonModule, DecimalPipe, FormsModule, InputNumberModule, InputTextModule, ProgressSpinnerModule, SelectModule, TabsModule],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -61,6 +62,7 @@ export class App {
   protected readonly newUserSex = signal<Sex>('masculino');
   protected readonly showAddUser = signal(false);
   protected readonly mealDrafts = signal<Record<MealType, MealDraft>>(this.createEmptyDrafts());
+  protected readonly cargando = signal(false);
 
   constructor() {
     void this.arrancar();
@@ -76,10 +78,15 @@ export class App {
 
   /** Trae los perfiles de Supabase; la nube es la única fuente de datos. */
   private async cargarNube(): Promise<void> {
-    const remotos = await this.sync.cargarTodo();
-    this.users.set(remotos);
-    this.selectedUserId.set(remotos[0]?.id ?? '');
-    this.activeTab = remotos.length ? 'resumen' : 'perfil';
+    this.cargando.set(true);
+    try {
+      const remotos = await this.sync.cargarTodo();
+      this.users.set(remotos);
+      this.selectedUserId.set(remotos[0]?.id ?? '');
+      this.activeTab = remotos.length ? 'resumen' : 'perfil';
+    } finally {
+      this.cargando.set(false);
+    }
   }
 
   // ===== Login =====

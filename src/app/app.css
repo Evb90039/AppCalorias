@@ -33,7 +33,28 @@ input:focus-visible,
   outline-offset: 2px;
 }
 
+.loading-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  color: var(--primary-dark);
+  background: rgba(234, 244, 238, 0.92);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+:host ::ng-deep .loading-veil .p-progressspinner {
+  width: 3rem;
+  height: 3rem;
+}
+
 .app-shell {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: min(100%, 32rem);

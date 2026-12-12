@@ -80,6 +80,13 @@
     </div>
   </header>
 
+  @if (cargando()) {
+    <div class="loading-veil">
+      <p-progressspinner strokeWidth="4" />
+      <span>Cargando tus datos…</span>
+    </div>
+  }
+
   <p-tabs class="app-tabs" [(value)]="activeTab">
     <p-tabpanels class="app-panels">
       <p-tabpanel value="resumen">
