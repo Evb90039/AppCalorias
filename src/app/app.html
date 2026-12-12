@@ -362,14 +362,19 @@
                 Guardado local
               }
             </span>
+            @if (activeUser() && !showAddUser()) {
+              <button
+                class="add-user-icon"
+                type="button"
+                (click)="showAddUser.set(true)"
+                title="Agregar otro perfil"
+                aria-label="Agregar otro perfil"
+              >
+                <i class="pi pi-user-plus" aria-hidden="true"></i>
+              </button>
+            }
           </div>
 
-          @if (activeUser() && !showAddUser()) {
-            <button class="add-user-toggle" type="button" (click)="showAddUser.set(true)">
-              <i class="pi pi-user-plus" aria-hidden="true"></i>
-              <span>Agregar otro perfil</span>
-            </button>
-          }
           @if (!activeUser() || showAddUser()) {
           <article class="card add-user-card">
             <div class="add-user-head">
@@ -544,11 +549,17 @@
                   <h2 id="weight-tracker-title">Control de peso</h2>
                   <span>Se guarda por fecha al modificar tu peso.</span>
                 </div>
-                <strong class="weight-change" [class.loss]="weightChangeClass() === 'loss'" [class.gain]="weightChangeClass() === 'gain'">
-                  {{ weightChangeText() }}
-                </strong>
+                <button
+                  class="weight-view-toggle"
+                  type="button"
+                  [disabled]="!recentWeightEntries().length"
+                  (click)="showWeightHistory.set(!showWeightHistory())"
+                >
+                  {{ showWeightHistory() ? 'Ver resumen' : 'Ver historial' }}
+                </button>
               </header>
 
+              @if (!showWeightHistory()) {
               <div class="weight-stats">
                 <div>
                   <span>Inicial</span>
@@ -569,20 +580,20 @@
                 </div>
               </div>
 
+              } @else {
               <div class="weight-history" aria-label="Últimos registros de peso">
                 @for (entry of recentWeightEntries(); track entry.date) {
                   <div>
                     <span>{{ weightDateLabel(entry.date) }}</span>
-                    <strong>{{ entry.weightKg | number: '1.1-1' }} kg</strong>
+                    <strong>{{ entry.weightKg | number: '1.1-1' }}</strong>
+                    <small>kg</small>
                   </div>
                 }
               </div>
+              }
             </section>
 
-            <p class="formula-note">
-              Datos guardados en la nube. Estimación Mifflin-St Jeor; no sustituye orientación
-              profesional.
-            </p>
+            <p class="formula-note">Estimación Mifflin-St Jeor; no sustituye orientación profesional.</p>
           </article>
           }
         </section>

@@ -938,26 +938,25 @@ input:focus-visible,
   margin: 0;
 }
 
-.add-user-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 2.6rem;
-  padding: 0.5rem;
+.add-user-icon {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
   flex: 0 0 auto;
+  place-items: center;
   color: var(--primary-dark);
   border: 1.5px dashed rgba(14, 159, 110, 0.45);
-  border-radius: 1rem;
+  border-radius: 50%;
   background: var(--surface-soft);
-  font-size: 0.8rem;
-  font-weight: 800;
   cursor: pointer;
 }
 
-.add-user-toggle:hover {
+.add-user-icon:hover {
   background: var(--primary-soft);
+}
+
+.compact-heading .memory-pill {
+  margin-left: auto;
 }
 
 .add-user-head {
@@ -1114,20 +1113,28 @@ input:focus-visible,
   font-weight: 700;
 }
 
-.weight-change {
-  color: var(--muted);
+.weight-view-toggle {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.6rem;
+  color: var(--primary-dark);
+  border: 1px solid rgba(14, 159, 110, 0.35);
+  border-radius: 999px;
+  background: #ffffff;
   font-size: 0.64rem;
-  font-weight: 950;
-  text-align: right;
+  font-weight: 900;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.weight-change.loss,
+.weight-view-toggle:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .weight-stats .loss strong {
   color: var(--primary-dark);
 }
 
-.weight-change.gain,
 .weight-stats .gain strong {
   color: #bd6b13;
 }
@@ -1182,25 +1189,36 @@ input:focus-visible,
 
 .weight-history {
   display: grid;
-  gap: 0.28rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.42rem;
 }
 
 .weight-history > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 1.55rem;
-  padding: 0.25rem 0.48rem;
-  border-radius: 0.52rem;
-  background: rgba(255, 255, 255, 0.7);
+  display: grid;
+  min-width: 0;
+  padding: 0.48rem 0.3rem;
+  border: 1px solid rgba(220, 233, 225, 0.85);
+  border-radius: 0.68rem;
+  background: rgba(255, 255, 255, 0.78);
+  text-align: center;
+}
+
+.weight-history span,
+.weight-history small {
+  overflow: hidden;
   color: var(--muted);
-  font-size: 0.61rem;
+  font-size: 0.54rem;
   font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .weight-history strong {
+  margin-block: 0.1rem 0.04rem;
   color: var(--ink);
-  font-size: 0.66rem;
+  font-size: 0.82rem;
+  font-weight: 950;
+  letter-spacing: -0.02em;
 }
 
 .formula-note {
@@ -1397,8 +1415,8 @@ input:focus-visible,
     font-size: 0.72rem;
   }
 
-  .weight-history {
-    display: none;
+  .weight-history strong {
+    font-size: 0.72rem;
   }
 }
 

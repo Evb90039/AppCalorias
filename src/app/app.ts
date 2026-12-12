@@ -61,6 +61,7 @@ export class App {
   protected readonly newUserHeight = signal<number | null>(null);
   protected readonly newUserSex = signal<Sex>('masculino');
   protected readonly showAddUser = signal(false);
+  protected readonly showWeightHistory = signal(false);
   protected readonly mealDrafts = signal<Record<MealType, MealDraft>>(this.createEmptyDrafts());
   protected readonly cargando = signal(false);
 
