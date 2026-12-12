@@ -201,6 +201,7 @@ input:focus-visible,
   align-items: center;
   justify-content: center;
   min-width: 0;
+  margin: 0;
   padding: 0.2rem;
   color: #b8d8c8;
   border: 0;

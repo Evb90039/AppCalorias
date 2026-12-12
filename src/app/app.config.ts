@@ -27,7 +27,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideAnimationsAsync(),
     provideOptimus({
-      ripple: true,
+      ripple: false,
       theme: {
         preset: GreenPreset,
         options: {
