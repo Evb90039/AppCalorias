@@ -30,6 +30,17 @@ select {
   font: inherit;
 }
 
+.status-bar-tint {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1000;
+  height: max(6px, env(safe-area-inset-top));
+  background-color: #062319;
+  pointer-events: none;
+}
+
 @media (display-mode: standalone), (display-mode: fullscreen) {
   html,
   body {
