@@ -11,8 +11,9 @@
   --danger: #d94848;
   --header: #082d21;
   --shadow: 0 14px 32px rgba(21, 61, 44, 0.1);
+  position: fixed;
+  inset: 0;
   display: block;
-  height: 100dvh;
   overflow: hidden;
   color: var(--ink);
   background:
@@ -58,7 +59,7 @@ input:focus-visible,
   display: flex;
   flex-direction: column;
   width: min(100%, 32rem);
-  height: 100dvh;
+  height: 100%;
   margin-inline: auto;
   overflow: hidden;
   background: var(--background);
@@ -412,16 +413,17 @@ input:focus-visible,
   position: relative;
   z-index: 1;
   display: none;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 5rem;
   place-items: center;
   padding-block: 0.65rem;
+  container-type: size;
 }
 
 .balance-ring {
   position: relative;
   display: grid;
-  width: min(36vw, 8.8rem);
+  width: min(36vw, 8.8rem, 100cqh);
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
@@ -1417,7 +1419,8 @@ input:focus-visible,
 
 /* ===== Login / sincronización ===== */
 .login-shell {
-  min-height: 100dvh;
+  height: 100%;
+  overflow-y: auto;
   display: grid;
   place-items: center;
   padding: 1.5rem;
